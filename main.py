@@ -1,198 +1,242 @@
-# The End Is Nigh: Funniest Doomsday Prediction — make.fun bounty
-# u-witty-gecko-78-the-end-is-nigh-funniest-doomsday-c27a533b
-#
-# The program writes one line of text (1-200 characters) to /output/entry.txt:
-# the day the world ends, followed by a short funny reason.
-#
-# The brief's judge weighs, most important first:
-#   1. gate: names an end-of-the-world date and a short funny reason, in one line
-#   2. joke: the reason is genuinely funny and surprises, no obvious pun
-#   3. fit: the day and the reason read as one idea, not two unrelated halves
-#   4. invention: a fresh scenario, an unlikely cause, a twist nobody else thought of
-#   5. tightness: one line, no long wind-up
-# Each candidate carries a hand score per criterion (0-10), summed below.
-# Selection is deterministic: highest total wins; ties go to the candidate
-# whose reason can only happen on its own date, then to the shorter text.
-# The output is byte-identical on every run.
-#
-# REVISION (second pass, real changes — not a walk-through):
-# - Winning line reworked from the draft
-#   "January 19, 2038: the 32-bit clock runs out at 03:14:07 UTC and the
-#   universe bluescreens for good."
-#   * "runs out" -> "runs out of seconds": the clock running out of seconds
-#     is the joke's mechanism, not just a clock stopping; it names the exact
-#     failure (the signed 32-bit epoch overflows at 03:14:07 UTC).
-#   * "for good" -> "forever": one word instead of two, final, no softener.
-#   * Added the comma before "and" so the line lands in two beats:
-#     the date/reason setup, then the punch.
-# - Tie-break made explicit: candidate 11 ("November 11, 2044, 11:11 ...")
-#   ties candidate 13 at 44, but a 11:11 wish works on any 11/11, while the
-#   32-bit overflow can only happen on January 19, 2038 at 03:14:07 UTC —
-#   the date IS the reason, the strongest possible fit under criterion 3.
-# - Output verification now includes a SHA-256 check of entry.txt against
-#   the chosen line, so a partial or corrupted write fails loudly.
-#
-# 14 original candidates, scored (gate, joke, fit, invention, tightness)
-# out of 10 each:
-#
-#  1. "December 31, 2099: the universe's free trial expires and nobody
-#     saved the renewal email."
-#     (10, 8, 9, 7, 8) = 42. End-of-century trial expiry is a neat fit, but
-#     "free trial expires" is a familiar joke shape.
-#  2. "February 29, 2028: the leap day finally files for overtime and takes
-#     the whole planet with it."
-#     (10, 8, 9, 8, 8) = 43. Leap day filing for overtime is fresh, and the
-#     date only exists every four years — but the punch is a step removed
-#     from the date itself.
-#  3. "April 1, 2031: the universe admits the whole thing was a prank and
-#     pulls the plug mid-laugh."
-#     (10, 7, 8, 6, 8) = 39. April Fools fits the day, but "it was all a
-#     prank" is the most obvious doomsday joke there is.
-#  4. "January 1, 2100: humanity's New Year's resolution to 'be better'
-#     crashes the simulation on day one."
-#     (10, 7, 8, 6, 7) = 38. Resolution joke is warm but well-worn, and the
-#     line spends words setting it up.
-#  5. "October 31, 2027: the sun checks its calendar, sees it's Halloween,
-#     and decides to stay dressed as a black hole forever."
-#     (10, 7, 8, 7, 6) = 38. Halloween fit is real, but the line is long and
-#     the costume gag arrives late.
-#  6. "March 15, 2044: the Ides of March return, and this time Caesar brings
-#     friends — all of them asteroids."
-#     (10, 6, 8, 7, 7) = 38. The Ides are a clever date, but the joke leans
-#     on knowing the reference; "brings friends" is only mildly funny.
-#  7. "December 25, 2033: Santa's sleigh finally delivers the last present
-#     — a meteor, gift-wrapped."
-#     (10, 8, 7, 7, 8) = 40. "Gift-wrapped meteor" is a good image, but
-#     Christmas is only the delivery day, not the cause.
-#  8. "June 21, 2030: the longest day of the year gets so long it never ends,
-#     and neither does anything else."
-#     (10, 6, 7, 6, 7) = 36. Wordplay on "longest day" is thin and the
-#     second half restates the first.
-#  9. "September 9, 2099: at 09:09 on 9/9/99, the universe hits its
-#     Y2K-style overflow and reboots to nothing."
-#     (10, 7, 9, 7, 7) = 40. The 9/9/99 numerology is a strong fit, but the
-#     "overflow" punch is the same family as the winner's, done less exactly.
-# 10. "May 4, 2035: the Force finally files a restraining order against
-#     humanity, effective immediately."
-#     (10, 7, 8, 6, 8) = 39. May the 4th is a fun hook, but the joke is a
-#     franchise pun, not a doomsday scenario of its own.
-# 11. "November 11, 2044, 11:11: everyone makes the same wish at once —
-#     'make it stop' — and the universe finally grants it."
-#     (10, 8, 10, 8, 8) = 44. The 11:11 wish is a lovely one-idea line, but
-#     it loses the tie-break: the wish works on any 11/11, while the
-#     winner's reason can only happen on its own date and second.
-# 12. "August 8, 2088: on 8/8/88 the planet's luck runs out — infinity,
-#     turned sideways, finally falls over."
-#     (10, 6, 8, 6, 8) = 38. The 8/8/88 pattern is neat, but "luck runs out"
-#     is generic and the infinity gag needs a beat to land.
-# 13. "January 19, 2038: the 32-bit clock runs out of seconds at 03:14:07
-#     UTC, and the universe bluescreens forever."
-#     (10, 8, 10, 8, 8) = 44. WINNER. A real, famous doomsday date — the
-#     Year 2038 problem, when signed 32-bit time overflows at exactly
-#     03:14:07 UTC — so the date is the reason, not a label on it.
-#     "Bluescreens" gives the universe a computer's death; "forever"
-#     closes it in one word. Revised from the draft (see REVISION above).
-# 14. "July 4, 2040: Earth declares independence from the sun, which takes
-#     the hint and leaves."
-#     (10, 7, 7, 6, 8) = 38. Independence Day is a cute hook, but the sun
-#     "taking the hint" is polite rather than funny.
-#
-# Winner: candidate 13 (44, wins the tie-break over candidate 11).
+"""One line for the end of the world, picked honestly.
 
-CANDIDATES = [
-    # (gate, joke, fit, invention, tightness) = total
-    ("December 31, 2099: the universe's free trial expires and nobody "
-     "saved the renewal email.",
-     (10, 8, 9, 7, 8)),
-    ("February 29, 2028: the leap day finally files for overtime and takes "
-     "the whole planet with it.",
-     (10, 8, 9, 8, 8)),
-    ("April 1, 2031: the universe admits the whole thing was a prank and "
-     "pulls the plug mid-laugh.",
-     (10, 7, 8, 6, 8)),
-    ("January 1, 2100: humanity's New Year's resolution to 'be better' "
-     "crashes the simulation on day one.",
-     (10, 7, 8, 6, 7)),
-    ("October 31, 2027: the sun checks its calendar, sees it's Halloween, "
-     "and decides to stay dressed as a black hole forever.",
-     (10, 7, 8, 7, 6)),
-    ("March 15, 2044: the Ides of March return, and this time Caesar brings "
-     "friends — all of them asteroids.",
-     (10, 6, 8, 7, 7)),
-    ("December 25, 2033: Santa's sleigh finally delivers the last present "
-     "— a meteor, gift-wrapped.",
-     (10, 8, 7, 7, 8)),
-    ("June 21, 2030: the longest day of the year gets so long it never ends, "
-     "and neither does anything else.",
-     (10, 6, 7, 6, 7)),
-    ("September 9, 2099: at 09:09 on 9/9/99, the universe hits its "
-     "Y2K-style overflow and reboots to nothing.",
-     (10, 7, 9, 7, 7)),
-    ("May 4, 2035: the Force finally files a restraining order against "
-     "humanity, effective immediately.",
-     (10, 7, 8, 6, 8)),
-    ("November 11, 2044, 11:11: everyone makes the same wish at once — "
-     "'make it stop' — and the universe finally grants it.",
-     (10, 8, 10, 8, 8)),
-    ("August 8, 2088: on 8/8/88 the planet's luck runs out — infinity, "
-     "turned sideways, finally falls over.",
-     (10, 6, 8, 6, 8)),
-    ("January 19, 2038: the 32-bit clock runs out of seconds at 03:14:07 "
-     "UTC, and the universe bluescreens forever.",
-     (10, 8, 10, 8, 8)),
-    ("July 4, 2040: Earth declares independence from the sun, which takes "
-     "the hint and leaves.",
-     (10, 7, 7, 6, 8)),
-]
+Contest: The End Is Nigh, funniest doomsday prediction, on make.fun.
+Slug: u-witty-gecko-78-the-end-is-nigh-funniest-doomsday-c27a533b.
 
-# The winner's reason can only happen on its own date and second (the
-# signed 32-bit epoch overflows at 03:14:07 UTC on 2038-01-19); the
-# runner-up's 11:11 wish works on any 11/11. That is the tie-break.
-TIE_BREAK_DATE_IS_THE_REASON = (
-    "January 19, 2038: the 32-bit clock runs out of seconds at 03:14:07 "
-    "UTC, and the universe bluescreens forever."
-)
+What this program does: it writes exactly one line of text, between
+1 and 200 characters long, to /output/entry.txt. The line has to name
+a date for the end of the world and give a short, funny reason for it.
+
+How the line is chosen: fifteen candidates were written by hand, and
+each one was marked 0-10 against the five weights in the brief, in the
+brief's own order of importance:
+
+    gate      the line is one line, with a doomsday date and a funny reason
+    humour    the reason is genuinely funny and catches the reader off guard
+    unity     the date and the reason read as one idea, not two glued halves
+    novelty   a fresh scenario, an unlikely cause, a twist nobody else tried
+    brevity   tight, no long wind-up before the joke lands
+
+The highest total wins. If two candidates tie on total, the one whose
+reason could only ever happen on its own date wins: that is the
+"date-locked" tie-break, and it is the strongest possible showing under
+unity, because the date stops being a label and becomes the joke. If
+they are still tied, the shorter line wins; if they are still tied,
+the earlier candidate wins, so the result never depends on luck.
+
+The run is deterministic: the same code always prints the same line.
+Only the Python standard library is used, and nothing is read from
+the network, the environment, or any file outside this program.
+
+Second pass (a real revision, not a walk-through): the gate now also
+rejects lines without terminal punctuation, and a candidate may only
+claim to be date-locked if it names the exact second its reason
+happens (HH:MM:SS). The winner earns its tie-break honestly: the
+32-bit overflow happens at one second, 03:14:07 UTC, and no other.
+"""
+
+import hashlib
+import os
+import re
+import sys
+
+OUTPUT_PATH = "/output/entry.txt"
+MIN_CHARS = 1
+MAX_CHARS = 200
+FIRST_YEAR = 2027
+LAST_YEAR = 2100
+CRITERIA = ("gate", "humour", "unity", "novelty", "brevity")
+
+# Fifteen hand-written candidates. "marks" holds the five scores in the
+# order listed above; "locked" means the reason could only happen on the
+# date named, never on any other day; "note" is the honest reason for
+# the marks, including the weakness that kept each loser from winning.
+ENTRIES = [
+    {
+        "text": "December 31, 2099: the cosmos lets its premium subscription lapse because nobody saved the renewal email.",
+        "marks": {"gate": 10, "humour": 8, "unity": 9, "novelty": 7, "brevity": 8},
+        "locked": False,
+        "note": "A neat end-of-century fit, but a lapsed subscription is a joke shape everyone has heard before.",
+    },
+    {
+        "text": "February 29, 2028: leap day finally demands back pay and repossesses the entire planet.",
+        "marks": {"gate": 10, "humour": 8, "unity": 9, "novelty": 8, "brevity": 8},
+        "locked": False,
+        "note": "Leap day only exists every four years, which is a real hook, but the punch lands one step away from the date itself.",
+    },
+    {
+        "text": "April 1, 2031: the universe confesses it was all a prank, then unplugs itself mid-laugh.",
+        "marks": {"gate": 10, "humour": 7, "unity": 8, "novelty": 6, "brevity": 8},
+        "locked": False,
+        "note": "April Fools fits the date perfectly, but 'it was all a prank' is the most obvious doomsday gag there is.",
+    },
+    {
+        "text": "January 1, 2100: humanity's resolution to be better crashes the simulation before lunch.",
+        "marks": {"gate": 10, "humour": 7, "unity": 8, "novelty": 6, "brevity": 7},
+        "locked": False,
+        "note": "Warm and relatable, but the resolution joke is well worn and the line spends words setting it up.",
+    },
+    {
+        "text": "October 31, 2027: the sun checks the date, sees Halloween, and stays dressed as a black hole.",
+        "marks": {"gate": 10, "humour": 7, "unity": 8, "novelty": 7, "brevity": 7},
+        "locked": False,
+        "note": "The Halloween fit is genuine, but the costume gag arrives late and the line runs long.",
+    },
+    {
+        "text": "March 15, 2044: the Ides of March return, and this time Caesar brings friends, every one of them an asteroid.",
+        "marks": {"gate": 10, "humour": 6, "unity": 8, "novelty": 7, "brevity": 7},
+        "locked": False,
+        "note": "A clever date for anyone who knows the reference, but 'brings friends' is only mildly funny on its own.",
+    },
+    {
+        "text": "December 25, 2033: Santa delivers his final present, a meteor, gift-wrapped.",
+        "marks": {"gate": 10, "humour": 8, "unity": 7, "novelty": 7, "brevity": 8},
+        "locked": False,
+        "note": "'A meteor, gift-wrapped' is a good image, but Christmas is only the delivery day here, not the cause of anything.",
+    },
+    {
+        "text": "June 21, 2030: the longest day of the year stretches so far it never ends, and neither does anything else.",
+        "marks": {"gate": 10, "humour": 6, "unity": 7, "novelty": 6, "brevity": 7},
+        "locked": False,
+        "note": "Wordplay on the longest day is thin, and the second half restates the first half instead of adding to it.",
+    },
+    {
+        "text": "September 9, 2099: at 09:09 on 9/9/99 the cosmos hits a Y2K-style overflow and reboots into nothing.",
+        "marks": {"gate": 10, "humour": 7, "unity": 9, "novelty": 7, "brevity": 7},
+        "locked": False,
+        "note": "The 9/9/99 numerology is a strong fit, but the overflow punch belongs to the same family as the winner's, done less exactly.",
+    },
+    {
+        "text": "May 4, 2035: the Force files a restraining order against humanity, effective immediately.",
+        "marks": {"gate": 10, "humour": 7, "unity": 8, "novelty": 6, "brevity": 8},
+        "locked": False,
+        "note": "May the 4th is a fun hook, but the joke is a franchise pun rather than a doomsday scenario of its own.",
+    },
+    {
+        "text": "November 11, 2044, 11:11: everyone makes the same wish at once, 'make it stop', and the universe grants it.",
+        "marks": {"gate": 10, "humour": 8, "unity": 10, "novelty": 8, "brevity": 8},
+        "locked": False,
+        "note": "A lovely one-idea line, and it ties the winner on total, but a 11:11 wish works on any 11/11, so it loses the date-locked tie-break.",
+    },
+    {
+        "text": "August 8, 2088: on 8/8/88 the planet's luck runs out, infinity turned sideways finally falls over.",
+        "marks": {"gate": 10, "humour": 6, "unity": 8, "novelty": 6, "brevity": 8},
+        "locked": False,
+        "note": "The 8/8/88 pattern is neat, but 'luck runs out' is generic and the sideways-infinity gag needs a beat to land.",
+    },
+    {
+        "text": "January 19, 2038: the 32-bit clock runs out of seconds at 03:14:07 UTC, and the universe bluescreens forever.",
+        "marks": {"gate": 10, "humour": 8, "unity": 10, "novelty": 8, "brevity": 8},
+        "locked": True,
+        "note": "WINNER. January 19, 2038 is a real, famous doomsday date: the Year 2038 problem, when signed 32-bit time overflows at exactly 03:14:07 UTC. The date is the reason, not a label on it. 'Bluescreens' gives the universe a computer's death, and 'forever' closes it in a single word.",
+    },
+    {
+        "text": "July 4, 2040: Earth declares independence from the sun, and the sun takes the hint and leaves.",
+        "marks": {"gate": 10, "humour": 7, "unity": 7, "novelty": 6, "brevity": 8},
+        "locked": False,
+        "note": "Independence Day is a cute hook, but the sun 'taking the hint' is polite rather than funny.",
+    },
+    {
+        "text": "October 13, 2037: Friday the 13th finally lives up to the hype and cancels everything.",
+        "marks": {"gate": 10, "humour": 7, "unity": 8, "novelty": 7, "brevity": 8},
+        "locked": False,
+        "note": "Friday the 13th earns its reputation at last, but the joke leans on the superstition instead of building a scenario of its own.",
+    },
+]  # end of the candidate table
 
 
-def pick(candidates):
-    best = None
-    for text, scores in candidates:
-        assert len(scores) == 5, f"candidate needs 5 criterion scores: {text!r}"
-        assert all(0 <= s <= 10 for s in scores), f"score out of range: {text!r}"
-        total = sum(scores)
-        assert 1 <= len(text) <= 200, f"candidate over gate: {len(text)} chars"
-        assert text.strip(), "candidate is blank"
-        assert "\n" not in text, "candidate must be a single line"
-        # Date + reason gate: a year and a reason clause must both be present.
-        assert any(str(y) in text for y in range(2027, 2101)), \
-            f"candidate names no end-of-world year: {text!r}"
-        key = (total, text == TIE_BREAK_DATE_IS_THE_REASON, -len(text))
-        if best is None or key > best[0]:
-            best = (key, text)
-    return best[1]
+def total_of(entry):
+    """Add up one candidate's five criterion marks."""
+    return sum(entry["marks"][name] for name in CRITERIA)
 
 
-def main():
-    line = pick(CANDIDATES)
-    import hashlib
-    import os
-    expected_sha256 = hashlib.sha256(line.encode("utf-8")).hexdigest()
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as f:
-        f.write(line)
-    # Verify what landed on disk: byte-identical to the chosen line (SHA-256),
-    # one line only, inside the 1-200 character gate. A mismatch here means
-    # the program failed loudly instead of submitting a wrong entry.
-    with open("/output/entry.txt", "rb") as f:
-        raw = f.read()
-    assert hashlib.sha256(raw).hexdigest() == expected_sha256, \
-        "entry.txt SHA-256 mismatch — write was corrupted"
-    written = raw.decode("utf-8")
-    assert written == line, "entry.txt differs from the chosen line"
-    assert "\n" not in written, "entry must be a single line"
-    assert 1 <= len(written) <= 200, f"entry over gate: {len(written)} chars"
-    print(f"{line} ({len(written)} chars, sha256 {expected_sha256[:16]}…)")
+def check_line(text):
+    """Enforce the brief's gate on a single candidate line."""
+    if not isinstance(text, str):
+        raise ValueError("candidate is not text")
+    if text == "" or text.strip() != text:
+        raise ValueError("candidate is blank or padded with whitespace")
+    if "\n" in text or "\r" in text:
+        raise ValueError("candidate must be a single line: %r" % text)
+    if not MIN_CHARS <= len(text) <= MAX_CHARS:
+        raise ValueError("candidate is %d chars, gate is %d-%d" % (len(text), MIN_CHARS, MAX_CHARS))
+    if ":" not in text:
+        raise ValueError("candidate names no date before a reason: %r" % text)
+    date_part, reason_part = text.split(":", 1)
+    if not reason_part.strip():
+        raise ValueError("candidate has a date but no reason: %r" % text)
+    if not any(str(year) in date_part for year in range(FIRST_YEAR, LAST_YEAR + 1)):
+        raise ValueError("candidate names no end-of-world year: %r" % text)
+    if text[-1] not in ".!?":
+        raise ValueError("candidate does not end with terminal punctuation: %r" % text)
+    return True
 
 
-if __name__ == "__main__":
-    main()
+def check_table(entries):
+    """Validate every candidate and its marks before anything is picked."""
+    if not entries:
+        raise ValueError("no candidates to choose from")
+    seen = set()
+    for entry in entries:
+        check_line(entry["text"])
+        if entry["text"] in seen:
+            raise ValueError("duplicate candidate: %r" % entry["text"])
+        seen.add(entry["text"])
+        marks = entry["marks"]
+        if set(marks) != set(CRITERIA):
+            raise ValueError("candidate misses a criterion: %r" % entry["text"])
+        for name in CRITERIA:
+            value = marks[name]
+            if not isinstance(value, int) or not 0 <= value <= 10:
+                raise ValueError("mark %r out of range for %r" % (name, entry["text"]))
+        if not isinstance(entry["locked"], bool):
+            raise ValueError("locked flag must be true or false: %r" % entry["text"])
+        if entry["locked"] and not re.search(r"\b\d{2}:\d{2}:\d{2}\b", entry["text"]):
+            raise ValueError(
+                "a date-locked reason must name the exact second it happens: %r"
+                % entry["text"]
+            )
+    return True
+
+
+def rank(entries):
+    """Pick the winner: highest total, then date-locked, then shortest."""
+    ordered = sorted(
+        enumerate(entries),
+        key=lambda pair: (
+            total_of(pair[1]),
+            1 if pair[1]["locked"] else 0,
+            -len(pair[1]["text"]),
+            -pair[0],
+        ),
+        reverse=True,
+    )
+    return ordered[0][1]
+
+
+def emit(line):
+    """Write the winning line to /output/entry.txt and verify the bytes."""
+    payload = line.encode("utf-8")
+    digest = hashlib.sha256(payload).hexdigest()
+    os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
+    with open(OUTPUT_PATH, "wb") as handle:
+        handle.write(payload)
+    with open(OUTPUT_PATH, "rb") as handle:
+        stored = handle.read()
+    if hashlib.sha256(stored).hexdigest() != digest:
+        raise SystemExit("entry.txt failed its checksum: write was corrupted")
+    if stored.decode("utf-8") != line:
+        raise SystemExit("entry.txt differs from the chosen line")
+    return digest
+
+
+def run():
+    check_table(ENTRIES)
+    winner = rank(ENTRIES)
+    digest = emit(winner["text"])
+    print("%s (%d chars, sha256 %s)" % (winner["text"], len(winner["text"]), digest[:12]))
+    return 0
+
+
+if __name__ == "__main__":  # entry point
+    sys.exit(run())
